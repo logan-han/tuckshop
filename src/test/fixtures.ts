@@ -90,6 +90,16 @@ export function makeItem(overrides: Partial<MenuItem> = {}): MenuItem {
   };
 }
 
+/** An item the canteen sells in limited numbers, with 22 left. */
+export function makeLimitedItem(overrides: Partial<MenuItem> = {}): MenuItem {
+  return makeItem({
+    hasQuantitySellLimit: true,
+    quantityLeft: 22,
+    requiresQuantitySellLimitCheck: true,
+    ...overrides,
+  });
+}
+
 export const tenders = makeItem();
 export const sushi = makeItem({ itemKey: 'sushi', name: 'Sushi Roll - Tuna', itemPrice: 3.5 });
 

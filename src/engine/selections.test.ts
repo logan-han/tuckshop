@@ -1,4 +1,4 @@
-import { makeItem } from './pricing.test';
+import { makeLimitedItem as makeItem } from '../test/fixtures';
 import {
   bagFor,
   copyToAllDays,

@@ -1,4 +1,5 @@
 import type { MenuItem, MenuOption, MenuOptionSet } from '../api/types';
+import { makeLimitedItem as makeItem } from '../test/fixtures';
 import {
   cartTotals,
   describePrice,
@@ -12,30 +13,6 @@ import {
   unitPrice,
   type Selection,
 } from './pricing';
-
-export function makeItem(overrides: Partial<MenuItem> = {}): MenuItem {
-  return {
-    itemKey: 'tenders',
-    name: 'Chicken Tenders (2)',
-    itemPrice: 4.9,
-    itemTax: 0.45,
-    isDefaultInOrder: false,
-    sequence: 5,
-    inStock: true,
-    unavailabilityMessage: '',
-    imageUrl: null,
-    description: null,
-    hasQuantitySellLimit: true,
-    quantityLeft: 22,
-    optionSets: [],
-    questionSets: [],
-    labels: [],
-    allergens: [],
-    priceOption: 1,
-    requiresQuantitySellLimitCheck: true,
-    ...overrides,
-  };
-}
 
 const sandwich = makeItem({
   itemKey: 'byo',

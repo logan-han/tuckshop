@@ -5,6 +5,7 @@ import type {
   Student,
   StudentService,
 } from '../api/types';
+import { makeLimitedItem as makeItem } from '../test/fixtures';
 import {
   alreadySubmitted,
   batchKeys,
@@ -19,7 +20,6 @@ import {
   type PendingBatch,
   type PlannedOrder,
 } from './orders';
-import { makeItem } from './pricing.test';
 
 const student: Student = {
   studentKey: 'student-1',

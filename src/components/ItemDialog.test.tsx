@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { MenuItem, MenuOption, MenuOptionSet } from '../api/types';
 import type { Selection } from '../engine/pricing';
-import { makeItem } from '../engine/pricing.test';
+import { makeLimitedItem as makeItem } from '../test/fixtures';
 import ItemDialog from './ItemDialog';
 
 function option(
