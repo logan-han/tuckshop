@@ -242,6 +242,11 @@ export function batchOwner(student: Student, service: StudentService): string {
   return `${student.studentKey}|${service.supplierServiceKey}`;
 }
 
+/** The unanswered cart, when it is this owner's; another child's or service's is never reused. */
+export function pendingFor(pending: PendingBatch | null, owner: string): PendingBatch | null {
+  return pending?.owner === owner ? pending : null;
+}
+
 /** Keys for a cart: an unanswered cart's for any of its dates, fresh ones otherwise. */
 export function batchKeys(
   orders: PlannedOrder[],
@@ -249,7 +254,7 @@ export function batchKeys(
   owner: string,
   mint: () => string,
 ): { cartKey: string; requestIds: string[] } {
-  const held = pending?.owner === owner ? pending.dates : {};
+  const held = pendingFor(pending, owner)?.dates ?? {};
   const earlier = orders.map((order) => held[order.date]).find(Boolean);
   return {
     cartKey: earlier?.cartKey ?? mint(),
@@ -264,7 +269,7 @@ export function holdBatch(
   sent: { cartKey: string; requestIds: string[]; orders: PlannedOrder[] },
   had: (date: string) => HistoryOrder[],
 ): PendingBatch {
-  const dates = { ...(pending?.owner === owner ? pending.dates : {}) };
+  const dates = { ...(pendingFor(pending, owner)?.dates ?? {}) };
   sent.orders.forEach((order, index) => {
     dates[order.date] ??= {
       cartKey: sent.cartKey,

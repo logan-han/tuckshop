@@ -14,6 +14,7 @@ import {
   describeOrderError,
   existingOrdersByDate,
   holdBatch,
+  pendingFor,
   releaseCart,
   settleBatch,
   summariseOutcomes,
@@ -454,6 +455,12 @@ describe('carts that got no answer', () => {
   it('ignores another student’s or service’s pending cart', () => {
     const keys = batchKeys([planned('2026-10-08')], pending, 'student-2|lunch', mint);
     expect(keys.cartKey).toBe('new-1');
+  });
+
+  it('hands over a pending cart only to the child and service it belongs to', () => {
+    expect(pendingFor(pending, owner)).toBe(pending);
+    expect(pendingFor(pending, 'student-2|lunch')).toBeNull();
+    expect(pendingFor(null, owner)).toBeNull();
   });
 
   it('holds a cart that got no answer, keeping the first keys a date went out with', () => {

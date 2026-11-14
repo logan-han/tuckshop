@@ -19,6 +19,7 @@ import {
   describeOrders,
   existingOrdersByDate,
   holdBatch,
+  pendingFor,
   releaseCart,
   settleBatch,
   summariseOutcomes,
@@ -160,9 +161,9 @@ export default function CheckStep({
         );
         if (cancelled) return;
         // Dates from an unanswered cart that now show a new order went through.
-        const held = latest.current.pending;
-        const settled = settleBatch(held?.owner === owner ? held : null, existing);
-        if (held?.owner === owner && settled !== held) latest.current.onPending(settled);
+        const held = pendingFor(latest.current.pending, owner);
+        const settled = settleBatch(held, existing);
+        if (held && settled !== held) latest.current.onPending(settled);
         if (checkRun.settle) latest.current.onOrdersChanged();
 
         const toFetch: Array<{ date: string; dueDate: string }> = [];
@@ -269,7 +270,7 @@ export default function CheckStep({
       selections: row.selections,
     }));
     const { cartKey, requestIds } = batchKeys(orders, pending, owner, uuid);
-    const resent = Object.values(pending?.owner === owner ? pending.dates : {}).some(
+    const resent = Object.values(pendingFor(pending, owner)?.dates ?? {}).some(
       (entry) => entry.cartKey === cartKey,
     );
     // On record before it goes, so a cart that never gets an answer is already held.
@@ -314,7 +315,7 @@ export default function CheckStep({
     onPlaced(summariseOutcomes(orders, requestIds, response), orders);
   }
 
-  const heldHere = Object.keys(pending?.owner === owner ? pending.dates : {}).filter((date) =>
+  const heldHere = Object.keys(pendingFor(pending, owner)?.dates ?? {}).filter((date) =>
     dates.includes(date),
   );
   let unsureNote: string | null = null;
