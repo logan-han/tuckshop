@@ -5,6 +5,7 @@ import { getFulfillmentDatesFor } from '../api/lookup';
 import type { FulfillmentDate, Menu, MenuItem, Student, StudentService } from '../api/types';
 import { describeOrders, type ExistingOrders } from '../engine/orders';
 import {
+  countedTitle,
   describePrice,
   formatMoney,
   missingChoices,
@@ -73,7 +74,7 @@ function summarise(items: Selection[]): string {
   if (items.length === 0) return 'nothing yet';
   if (items.length > 1) return `${items.length} items`;
   const [only] = items;
-  return `${only.quantity > 1 ? `${only.quantity} × ` : ''}${only.item.name.split(' - ')[0]}`;
+  return countedTitle(only.quantity, only.item.name);
 }
 
 function nameOf(day: number): string {

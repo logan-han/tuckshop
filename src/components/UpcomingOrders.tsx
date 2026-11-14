@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { describeError, needsSignIn } from '../api/errors';
 import { ApiError, cancelOrder, getOrderHistory } from '../api/flexischools';
 import type { OrderHistoryGroup } from '../api/types';
-import { formatMoney } from '../engine/pricing';
+import { isCancelled } from '../engine/orders';
+import { countedTitle, formatMoney } from '../engine/pricing';
 import { addDays, dateOf, formatShort, todayIso } from '../engine/schedule';
 
 interface Props {
@@ -89,16 +90,14 @@ export default function UpcomingOrders({ onlyChild = null, onError, onChanged }:
     setConfirming(null);
   }
 
-  const live = (groups ?? []).map((group) => ({
+  const food = (groups ?? []).map((group) => ({
     ...group,
     orders: group.orders.filter((o) => o.supplierServiceCategory === 'Food'),
   }));
-  const total = live
-    .flatMap((g) => g.orders)
-    .filter((o) => !o.orderState.startsWith('Cancelled')).length;
+  const total = food.flatMap((g) => g.orders).filter((o) => !isCancelled(o)).length;
   // A sibling with no open service is not listed, but their orders still need their name.
   const named =
-    !onlyChild || live.some((g) => g.orders.some((o) => o.studentKey.value !== onlyChild));
+    !onlyChild || food.some((g) => g.orders.some((o) => o.studentKey.value !== onlyChild));
 
   return (
     <section aria-labelledby="orders-title">
@@ -121,14 +120,11 @@ export default function UpcomingOrders({ onlyChild = null, onError, onChanged }:
         <p className="notice notice--plain">No upcoming lunch orders.</p>
       )}
       <ul className="orders">
-        {live.flatMap((group) =>
+        {food.flatMap((group) =>
           group.orders.map((order) => {
-            const cancelled = order.orderState.startsWith('Cancelled');
+            const cancelled = isCancelled(order);
             const items = order.orderItems
-              .map(
-                (i) =>
-                  `${i.quantityOrdered > 1 ? `${i.quantityOrdered} × ` : ''}${i.itemDisplayName.split(' - ')[0]}`,
-              )
+              .map((i) => countedTitle(i.quantityOrdered, i.itemDisplayName))
               .join(', ');
             const key = order.orderKey.value;
             const date = formatShort(dateOf(order.dueDate));

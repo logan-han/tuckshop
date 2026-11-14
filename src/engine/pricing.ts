@@ -137,6 +137,16 @@ export function splitName(name: string): [string, string | null] {
   return [title, rest.length > 0 ? rest.join(' - ') : null];
 }
 
+/** An item's name without what trails it after " - ": "Hot Dog". */
+export function itemTitle(name: string): string {
+  return splitName(name)[0];
+}
+
+/** How a line of a lunch is named: "2 × Hot Dog", or "Hot Dog" for one. */
+export function countedTitle(quantity: number, name: string): string {
+  return `${quantity > 1 ? `${quantity} × ` : ''}${itemTitle(name)}`;
+}
+
 /** Option-set choices a menu item still needs before it can be ordered. */
 export function missingChoices(selection: Selection): string[] {
   return selection.item.optionSets

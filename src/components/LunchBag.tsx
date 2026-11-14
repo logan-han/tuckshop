@@ -1,5 +1,12 @@
 import type { Student, StudentService } from '../api/types';
-import { formatMoney, lineTotal, orderAmount, type Selection } from '../engine/pricing';
+import {
+  countedTitle,
+  findOption,
+  formatMoney,
+  lineTotal,
+  orderAmount,
+  type Selection,
+} from '../engine/pricing';
 import { describeCount, formatShort, WEEKDAYS, weekdayOf } from '../engine/schedule';
 import { hasOwnBag, ownBagDates, planTotals, type BagRef, type Bags } from '../engine/selections';
 
@@ -22,12 +29,7 @@ interface Props {
 
 function optionNames(selection: Selection): string {
   return selection.options
-    .map(
-      (choice) =>
-        selection.item.optionSets
-          .flatMap((set) => set.options)
-          .find((o) => o.optionKey === choice.optionKey)?.name ?? 'option',
-    )
+    .map((choice) => findOption(selection.item, choice.optionKey)?.name ?? 'option')
     .join(', ');
 }
 
@@ -47,8 +49,7 @@ function Lines({
         {items.map((selection, index) => (
           <li key={`${selection.item.itemKey}-${index}`}>
             <span>
-              {selection.quantity > 1 ? `${selection.quantity} × ` : ''}
-              {selection.item.name.split(' - ')[0]}
+              {countedTitle(selection.quantity, selection.item.name)}
               {selection.options.length > 0 && (
                 <span className="hint"> ({optionNames(selection)})</span>
               )}

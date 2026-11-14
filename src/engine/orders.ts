@@ -11,7 +11,8 @@ import type {
   Student,
   StudentService,
 } from '../api/types';
-import { findOption, orderAmount, round2, type Selection } from './pricing';
+import { findOption, itemTitle, orderAmount, round2, type Selection } from './pricing';
+import { dateOf } from './schedule';
 
 /** Error codes the portal's placeOrder module maps (its own enum, copied verbatim). */
 export const ORDER_ERRORS: Record<number, string> = {
@@ -194,13 +195,16 @@ export function summariseOutcomes(
 
 /** "Chicken Tenders, Hot Dog": what the orders already placed for a date contain. */
 export function describeOrders(orders: HistoryOrder[]): string {
-  return orders
-    .flatMap((o) => o.orderItems.map((i) => i.itemDisplayName.split(' - ')[0]))
-    .join(', ');
+  return orders.flatMap((o) => o.orderItems.map((i) => itemTitle(i.itemDisplayName))).join(', ');
 }
 
 /** Live orders already placed, by date. */
 export type ExistingOrders = ReadonlyMap<string, HistoryOrder[]>;
+
+/** Cancelled by the parent or by the canteen: CancelledByUser, CancelledBySupplier. */
+export function isCancelled(order: HistoryOrder): boolean {
+  return order.orderState.startsWith('Cancelled');
+}
 
 /** Live (not cancelled) orders per date for this student and service. */
 export function existingOrdersByDate(
@@ -213,8 +217,8 @@ export function existingOrdersByDate(
     for (const order of group.orders) {
       if (order.studentKey.value !== studentKey) continue;
       if (order.supplierServiceKey !== supplierServiceKey) continue;
-      if (order.orderState.startsWith('Cancelled')) continue;
-      const date = order.dueDate.slice(0, 10);
+      if (isCancelled(order)) continue;
+      const date = dateOf(order.dueDate);
       map.set(date, [...(map.get(date) ?? []), order]);
     }
   }

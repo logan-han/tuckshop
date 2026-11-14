@@ -2,9 +2,11 @@ import type { MenuItem, MenuOption, MenuOptionSet } from '../api/types';
 import { makeLimitedItem as makeItem } from '../test/fixtures';
 import {
   cartTotals,
+  countedTitle,
   describePrice,
   formatMoney,
   fromPrice,
+  itemTitle,
   lineTotal,
   missingChoices,
   orderAmount,
@@ -239,6 +241,14 @@ describe('pricing', () => {
       'Beef - known allergens: gluten',
     ]);
     expect(splitName('Build-Your-Own Sandwich')).toEqual(['Build-Your-Own Sandwich', null]);
+  });
+
+  it('names an item by what comes before the dash, counting it when there is more than one', () => {
+    expect(itemTitle('Build-Your-Own Sandwich')).toBe('Build-Your-Own Sandwich');
+    expect(itemTitle('Hot Dog - known allergens: soy')).toBe('Hot Dog');
+    expect(itemTitle('Pie - Beef - known allergens: gluten')).toBe('Pie');
+    expect(countedTitle(1, 'Hot Dog - known allergens: soy')).toBe('Hot Dog');
+    expect(countedTitle(2, 'Hot Dog - known allergens: soy')).toBe('2 × Hot Dog');
   });
 
   it('reports option sets that still need a choice', () => {
