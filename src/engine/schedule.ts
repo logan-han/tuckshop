@@ -9,7 +9,10 @@ export const WEEKDAYS = [
   { value: 5, short: 'Fri', long: 'Friday' },
 ] as const;
 
-export type Weekday = (typeof WEEKDAYS)[number]['value'];
+/** "Thursday" for 4; empty for a day outside Monday to Friday. */
+export function weekdayName(day: number): string {
+  return WEEKDAYS.find((w) => w.value === day)?.long ?? '';
+}
 
 export interface ExcludedDate {
   date: string;
@@ -306,6 +309,17 @@ export function dateOf(localDateTime: string): string {
   return localDateTime.slice(0, 10);
 }
 
+/** "a, b and c" */
+export function joinAnd(parts: string[]): string {
+  if (parts.length <= 1) return parts.join('');
+  return `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+}
+
+/** What a sentence lists: the first three of more than four, so it never ends "and 1 more". */
+export function firstFew<T>(items: T[]): T[] {
+  return items.length > 4 ? items.slice(0, 3) : items;
+}
+
 /** "9 Thursdays", "8 lunches, Mon to Thu", "3 lunches, Mon, Wed and Fri" */
 export function describeCount(count: number, weekdays: Iterable<number>): string {
   const chosen = WEEKDAYS.filter((w) => new Set(weekdays).has(w.value));
@@ -314,6 +328,5 @@ export function describeCount(count: number, weekdays: Iterable<number>): string
   if (chosen.length === 1) return `${count} ${chosen[0].long}${count === 1 ? '' : 's'}`;
   const consecutive = chosen.every((w, i) => i === 0 || w.value === chosen[i - 1].value + 1);
   if (consecutive) return `${lunches}, ${chosen[0].short} to ${chosen[chosen.length - 1].short}`;
-  const names = chosen.map((w) => w.short);
-  return `${lunches}, ${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  return `${lunches}, ${joinAnd(chosen.map((w) => w.short))}`;
 }

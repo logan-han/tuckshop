@@ -7,7 +7,7 @@ import {
   orderAmount,
   type Selection,
 } from '../engine/pricing';
-import { describeCount, formatShort, WEEKDAYS, weekdayOf } from '../engine/schedule';
+import { describeCount, formatShort, weekdayName, weekdayOf } from '../engine/schedule';
 import { hasOwnBag, ownBagDates, planTotals, type BagRef, type Bags } from '../engine/selections';
 
 interface Props {
@@ -111,7 +111,7 @@ export default function LunchBag({
             const ofDay = (list: string[]) =>
               list.filter((date) => weekdayOf(date) === day && !hasOwnBag(bags, date)).length;
             const count = ofDay(toOrder);
-            const name = WEEKDAYS.find((w) => w.value === day)?.long ?? '';
+            const name = weekdayName(day);
             if (ofDay(dates) === 0) return null;
             return (
               <div key={day}>

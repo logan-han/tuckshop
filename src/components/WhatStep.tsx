@@ -13,7 +13,7 @@ import {
   splitName,
   type Selection,
 } from '../engine/pricing';
-import { formatDayMonth, formatShort, WEEKDAYS, weekdayOf } from '../engine/schedule';
+import { firstFew, formatDayMonth, formatShort, weekdayName, weekdayOf } from '../engine/schedule';
 import {
   bagFor,
   copyToAllDays,
@@ -77,10 +77,6 @@ function summarise(items: Selection[]): string {
   return countedTitle(only.quantity, only.item.name);
 }
 
-function nameOf(day: number): string {
-  return WEEKDAYS.find((w) => w.value === day)?.long ?? '';
-}
-
 /**
  * What is already ordered, one entry per distinct order with the dates that hold it, since a
  * recurring lunch is usually the same each week: Hot Dog on 9 Oct, 16 Oct and 23 Oct.
@@ -124,7 +120,7 @@ export default function WhatStep({
     return { day: weekdays.includes(day) ? day : (weekdays[0] ?? 4) };
   }, [target, dates, weekdays]);
   const day = ref.date === undefined ? ref.day : weekdayOf(ref.date);
-  const dayName = nameOf(day);
+  const dayName = weekdayName(day);
   const dayDates = useMemo(() => dates.filter((date) => weekdayOf(date) === day), [dates, day]);
   const items = bagFor(bags, ref);
   const own = ref.date !== undefined && hasOwnBag(bags, ref.date);
@@ -265,7 +261,7 @@ export default function WhatStep({
     ref.date === undefined ? formatDayMonth : formatShort,
   );
   // A long run of different orders is cut short, like the other lists of dates.
-  const orderedShown = ordered.length > 4 ? ordered.slice(0, 3) : ordered;
+  const orderedShown = firstFew(ordered);
   const orderedHidden = ordered
     .slice(orderedShown.length)
     .reduce((count, group) => count + group.on.length, 0);
@@ -323,7 +319,7 @@ export default function WhatStep({
                   aria-pressed={d === day}
                   onClick={() => setTarget({ day: d })}
                 >
-                  {nameOf(d)}s
+                  {weekdayName(d)}s
                   <span className="hint">
                     {count === 0 ? 'nothing yet' : `${count} ${count === 1 ? 'item' : 'items'}`}
                   </span>

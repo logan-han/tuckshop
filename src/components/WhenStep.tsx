@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import type { ExistingOrders } from '../engine/orders';
-import { formatShort, isIsoDate, WEEKDAYS, weekdayOf, type TermPreset } from '../engine/schedule';
+import {
+  firstFew,
+  formatShort,
+  isIsoDate,
+  WEEKDAYS,
+  weekdayOf,
+  type TermPreset,
+} from '../engine/schedule';
 import { applyPreset, skipDate, type Plan } from '../state/plan';
 
 interface Props {
@@ -15,8 +22,8 @@ interface Props {
 }
 
 /** "Thu 10 Sep, Thu 17 Sep" or "Thu 10 Sep, Thu 17 Sep, Thu 24 Sep and 2 more" */
-function listDates(dates: string[]): string {
-  const shown = dates.length > 4 ? dates.slice(0, 3) : dates;
+function nameDates(dates: string[]): string {
+  const shown = firstFew(dates);
   const rest = dates.length - shown.length;
   return shown.map(formatShort).join(', ') + (rest > 0 ? ` and ${rest} more` : '');
 }
@@ -218,7 +225,7 @@ export default function WhenStep({
       </p>
       {ordered.length > 0 && (
         <p className="hint" role="status">
-          Already ordered: {listDates(ordered)}. {ordered.length === 1 ? 'It starts' : 'They start'}{' '}
+          Already ordered: {nameDates(ordered)}. {ordered.length === 1 ? 'It starts' : 'They start'}{' '}
           unticked at the check.{' '}
           <button
             type="button"

@@ -4,13 +4,16 @@ import {
   presetsFor,
   dateOf,
   describeCount,
+  firstFew,
   formatDayMonth,
   formatLong,
   formatShort,
   isIsoDate,
+  joinAnd,
   listDates,
   mondayOf,
   todayIso,
+  weekdayName,
   weekdayOf,
   weeksCovering,
 } from './schedule';
@@ -96,6 +99,18 @@ describe('schedule', () => {
     expect(describeCount(3, [1, 3, 5])).toBe('3 lunches, Mon, Wed and Fri');
     expect(describeCount(0, [])).toBe('0 lunches');
     expect(describeCount(1, [2, 3])).toBe('1 lunch, Tue to Wed');
+  });
+
+  it('names a weekday and words a list the way a sentence needs', () => {
+    expect(weekdayName(4)).toBe('Thursday');
+    expect(weekdayName(6)).toBe('');
+    expect(joinAnd([])).toBe('');
+    expect(joinAnd(['Mon'])).toBe('Mon');
+    expect(joinAnd(['Mon', 'Fri'])).toBe('Mon and Fri');
+    expect(joinAnd(['Mon', 'Wed', 'Fri'])).toBe('Mon, Wed and Fri');
+    const four = ['a', 'b', 'c', 'd'];
+    expect(firstFew(four)).toBe(four);
+    expect(firstFew([...four, 'e'])).toEqual(['a', 'b', 'c']);
   });
 
   it('reports Melbourne’s date, not UTC’s', () => {

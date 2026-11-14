@@ -1,5 +1,5 @@
 import { orderAmount, round2, type Selection } from './pricing';
-import { formatShort, WEEKDAYS, weekdayOf } from './schedule';
+import { firstFew, formatShort, joinAnd, WEEKDAYS, weekdayOf } from './schedule';
 
 /**
  * What goes in the bag: a lunch for every date of each chosen weekday (1 = Monday ... 5 = Friday),
@@ -61,11 +61,6 @@ export function copyToAllDays(bags: Bags, from: number, weekdays: number[]): Bag
   return { ...bags, byDay };
 }
 
-function joinAnd(parts: string[]): string {
-  if (parts.length <= 1) return parts.join('');
-  return `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
-}
-
 /**
  * Names the dates still without food: a weekday when every one of its dates is empty
  * ("Fridays"), otherwise the dates themselves ("Thu 9 Oct and Thu 23 Oct").
@@ -81,9 +76,9 @@ export function describeMissing(missing: string[], dates: string[]): string {
     else singles.push(...ofDay.filter((date) => gone.has(date)));
   }
   singles.sort();
-  const shown = singles.length > 4 ? singles.slice(0, 3) : singles;
+  const shown = firstFew(singles);
   const parts = [...wholeDays, ...shown.map(formatShort)];
-  if (singles.length > 4) parts.push(`${singles.length - 3} more dates`);
+  if (shown.length < singles.length) parts.push(`${singles.length - shown.length} more dates`);
   return joinAnd(parts);
 }
 
