@@ -1,4 +1,4 @@
-import { orderAmount, round2, type Selection } from './pricing';
+import { cartTotals, orderAmount, type Selection } from './pricing';
 import { firstFew, formatShort, joinAnd, WEEKDAYS, weekdayOf } from './schedule';
 
 /**
@@ -91,14 +91,11 @@ export interface PlanTotals {
 
 /** The whole plan costed date by date, since dates can carry different food. */
 export function planTotals(bags: Bags, dates: string[], feePerOrder: number): PlanTotals {
-  let lunches = 0;
-  let items = 0;
+  const amounts: number[] = [];
   for (const date of dates) {
     const selections = selectionsForDate(bags, date);
-    if (selections.length === 0) continue;
-    lunches += 1;
-    items += orderAmount(selections);
+    if (selections.length > 0) amounts.push(orderAmount(selections));
   }
-  const fees = round2(lunches * feePerOrder);
-  return { lunches, items: round2(items), fees, total: round2(items + fees) };
+  const { orders, items, fees, total } = cartTotals(amounts, feePerOrder);
+  return { lunches: orders, items, fees, total };
 }
