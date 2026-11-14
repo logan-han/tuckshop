@@ -8,6 +8,7 @@ import {
   getStudents,
   getWallet,
 } from './api/flexischools';
+import { withOpenServices } from './api/lookup';
 import type { AvailableService, Student, StudentService, Wallet } from './api/types';
 import CheckStep from './components/CheckStep';
 import DoneStep from './components/DoneStep';
@@ -21,6 +22,7 @@ import WhoStep from './components/WhoStep';
 import {
   batchOwner,
   existingOrdersByDate,
+  findOwner,
   type ExistingOrders,
   type OrderOutcome,
   type PendingBatch,
@@ -142,28 +144,15 @@ export default function App() {
         // only the services the canteen is actually taking orders for.
         const open = await getAvailableServices(listed).catch(() => null);
         if (cancelled) return;
-        const withFood = open
-          ? listed
-              .map((s) => ({
-                ...s,
-                services: s.services.filter((svc) =>
-                  open.some((a) => a.supplierServiceKey === svc.supplierServiceKey),
-                ),
-              }))
-              .filter((s) => s.services.length > 0)
-          : listed;
+        const withFood = withOpenServices(listed, open);
         setAvailable(open ?? []);
         setStudents(withFood);
         setWallet(walletInfo);
         // Back after a reload, or signing in again after the session lapsed: same bag, same step.
         const draft = loadDraft(Date.now());
-        const resumed = draft
-          ? withFood
-              .flatMap((s) => s.services.map((svc) => ({ s, svc })))
-              .find(({ s, svc }) => batchOwner(s, svc) === draft.owner)
-          : undefined;
+        const resumed = draft ? findOwner(withFood, draft.owner) : undefined;
         if (draft && resumed) {
-          chooseStudent(resumed.s, resumed.svc);
+          chooseStudent(resumed.student, resumed.service);
           setBags(draft.bags);
           setStep(draft.step);
         } else if (withFood.length === 1) {

@@ -247,6 +247,18 @@ export function pendingFor(pending: PendingBatch | null, owner: string): Pending
   return pending?.owner === owner ? pending : null;
 }
 
+/** The child and service a batchOwner key names, while both are still on the account. */
+export function findOwner(
+  students: Student[],
+  owner: string,
+): { student: Student; service: StudentService } | undefined {
+  for (const student of students) {
+    const service = student.services.find((svc) => batchOwner(student, svc) === owner);
+    if (service) return { student, service };
+  }
+  return undefined;
+}
+
 /** Keys for a cart: an unanswered cart's for any of its dates, fresh ones otherwise. */
 export function batchKeys(
   orders: PlannedOrder[],

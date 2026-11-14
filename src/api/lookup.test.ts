@@ -1,6 +1,7 @@
-import type { FulfillmentDate } from './types';
+import { lunch, student } from '../test/fixtures';
+import type { AvailableService, FulfillmentDate } from './types';
 import { getFulfillmentDates } from './flexischools';
-import { getFulfillmentDatesFor, mapWithConcurrency } from './lookup';
+import { getFulfillmentDatesFor, mapWithConcurrency, withOpenServices } from './lookup';
 
 vi.mock('./flexischools', () => ({ getFulfillmentDates: vi.fn() }));
 
@@ -53,6 +54,31 @@ describe('getFulfillmentDatesFor', () => {
 
     expect(map.get('2026-10-08')?.closureReason).toBeNull();
     expect(map.has('2026-10-09')).toBe(false);
+  });
+});
+
+describe('withOpenServices', () => {
+  const bookWeek = { ...lunch, supplierServiceKey: 'book-week', supplierServiceName: 'Book Week' };
+  const sam = { ...student, services: [lunch, bookWeek] };
+  const alex = { ...student, studentKey: 'student-2', services: [bookWeek] };
+  const open = (supplierServiceKey: string): AvailableService => ({
+    supplierServiceKey,
+    serviceName: 'Lunch',
+    cutOffTime: '2026-10-08T08:30:00',
+    nextOrderFulfillmentDate: '2026-10-08T12:40:00',
+    description: null,
+    supplierKey: lunch.supplierKey,
+    schoolKey: student.schoolKey,
+    supplierDistributionTimeKey: 'dist',
+  });
+
+  it('keeps only the services the canteen is taking orders for, and the students left any', () => {
+    expect(withOpenServices([sam, alex], [open('lunch')])).toEqual([{ ...sam, services: [lunch] }]);
+  });
+
+  it('leaves the students as listed when it is not known what is open', () => {
+    const students = [sam, alex];
+    expect(withOpenServices(students, null)).toBe(students);
   });
 });
 

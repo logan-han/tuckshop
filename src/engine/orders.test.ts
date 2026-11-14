@@ -13,6 +13,7 @@ import {
   checkAvailability,
   describeOrderError,
   existingOrdersByDate,
+  findOwner,
   holdBatch,
   pendingFor,
   releaseCart,
@@ -529,5 +530,20 @@ describe('carts that got no answer', () => {
     expect(alreadySubmitted(response(119, null))).toBe(true);
     expect(alreadySubmitted(response(null, 119))).toBe(true);
     expect(alreadySubmitted(response(105, null))).toBe(false);
+  });
+});
+
+describe('findOwner', () => {
+  const snack: StudentService = { ...service, supplierServiceKey: 'snack' };
+  const first: Student = { ...student, services: [service] };
+  const second: Student = { ...student, studentKey: 'student-2', services: [service, snack] };
+
+  it('finds the child and service an owner key names, while both are on the account', () => {
+    const found = findOwner([first, second], 'student-2|snack');
+    expect(found?.student).toBe(second);
+    expect(found?.service).toBe(snack);
+    expect(findOwner([first, second], 'student-1|lunch')?.student).toBe(first);
+    expect(findOwner([first, second], 'student-1|snack')).toBeUndefined();
+    expect(findOwner([first], 'student-2|snack')).toBeUndefined();
   });
 });

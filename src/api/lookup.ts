@@ -1,6 +1,6 @@
 import { dateOf, weeksCovering } from '../engine/schedule';
 import { getFulfillmentDates } from './flexischools';
-import type { FulfillmentDate } from './types';
+import type { AvailableService, FulfillmentDate, Student } from './types';
 
 /**
  * Fulfilment-date records for each requested date, fetched one week at a time (the API
@@ -24,6 +24,22 @@ export async function getFulfillmentDatesFor(
     }
   }
   return map;
+}
+
+/**
+ * Each student with only the services the canteen is taking orders for, dropping any left with
+ * none; every student as listed when that is not known.
+ */
+export function withOpenServices(students: Student[], open: AvailableService[] | null): Student[] {
+  if (!open) return students;
+  return students
+    .map((s) => ({
+      ...s,
+      services: s.services.filter((svc) =>
+        open.some((a) => a.supplierServiceKey === svc.supplierServiceKey),
+      ),
+    }))
+    .filter((s) => s.services.length > 0);
 }
 
 /** Runs fn over items with at most `limit` in flight, preserving order. */
