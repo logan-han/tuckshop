@@ -33,7 +33,7 @@
     "@types/react": "^19.0.7",
     "@types/react-dom": "^19.0.3",
     "@vitejs/plugin-react": "^6.1.1",
-    "@vitest/coverage-v8": "^4.1.11",
+    "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^9.17.0",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.16",
@@ -42,8 +42,8 @@
     "prettier": "^3.4.2",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.19.1",
-    "vite": "^8.2.2",
-    "vitest": "^4.1.11"
+    "vite": "^8.4.4",
+    "vitest": "^4.1.12"
   },
   "browserslist": {
     "production": [">0.2%", "not dead", "not op_mini all"],
